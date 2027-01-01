@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Support Chatbot</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Student support chatbot</h1>
+    <p>Student project prototype, not an official university service</p>
+  </div>
+  <p class="urgent">Need urgent help? Call <a href="tel:1926">1926</a> any time, free. Ambulance <a href="tel:1990">1990</a>.</p>
+</header>
+
+<main>
+  <section class="talk" aria-label="Chat">
+    <div id="messages" aria-live="polite">
+      <div id="welcome">
+        <h2>What’s on your mind?</h2>
+        <p>Ask about studying, exams, settling in, costs or university support services. I look for an answer in checked documents and show you where it came from.</p>
+        <div class="starters">
+          <button type="button">I panic before exams. What can I do?</button>
+          <button type="button">I am lonely and I am falling behind in my work</button>
+          <button type="button">How do I contact the university counsellor?</button>
+        </div>
+      </div>
+    </div>
+    <form id="form">
+      <label for="question" class="hidden">Your question</label>
+      <textarea id="question" rows="1" maxlength="1000" placeholder="Type your question"></textarea>
+      <button id="send">Ask</button>
+    </form>
+    <p class="fine">General information only. I am not a counsellor and I cannot diagnose. Your chat stays on this computer and is not saved.</p>
+  </section>
+
+  <aside aria-label="How the answer was made">
+    <p class="uni"><label for="university">University</label> <select id="university"></select> <a href="/manage">Manage documents</a></p>
+    <div class="tools">
+      <label><input type="checkbox" id="ontology" checked> Use ontology</label>
+      <button type="button" id="clear">Clear chat</button>
+    </div>
+    <h2>How this answer was made</h2>
+    <div id="trace"><p class="quiet">Ask a question to see the concerns, search and evidence behind the answer.</p></div>
+    <p class="quiet" id="model"></p>
+  </aside>
+</main>
+<script src="/web/chat.js"></script>
+</body>
+</html>

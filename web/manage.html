@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge base</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/manage.css">
+</head>
+<body>
+<nav aria-label="Universities">
+  <p class="name">Student support chatbot</p>
+  <a class="back" href="/">Open chat</a>
+  <h2>Show documents for</h2>
+  <div id="places"></div>
+</nav>
+
+<main>
+  <header>
+    <div>
+      <h1 id="heading">All documents</h1>
+      <p id="summary"></p>
+    </div>
+    <button type="button" class="main" id="add">Add document</button>
+  </header>
+
+  <div id="index" role="status">
+    <p id="indexText">Loading documents…</p>
+    <button type="button" id="update" hidden>Update index</button>
+  </div>
+
+  <section aria-labelledby="coverTitle">
+    <h2 id="coverTitle">Concern coverage</h2>
+    <p class="quiet" id="coverText"></p>
+    <ul id="cover"></ul>
+  </section>
+
+  <section aria-labelledby="docsTitle">
+    <div class="row">
+      <h2 id="docsTitle">Documents</h2>
+      <label class="search"><span class="hidden">Search documents</span>
+        <input type="search" id="search" placeholder="Search title or text"></label>
+    </div>
+    <table>
+      <thead><tr><th>Document</th><th>Used by</th><th>Concerns</th><th class="number">Chunks</th><th>Status</th><th><span class="hidden">Actions</span></th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+    <p id="empty" class="quiet" hidden></p>
+  </section>
+</main>
+
+<dialog id="panel" aria-labelledby="formTitle">
+  <form id="editor" novalidate>
+    <div class="row"><h2 id="formTitle">Add document</h2><button type="button" class="link" id="close">Close</button></div>
+    <div class="fields">
+      <label>Title <input name="title" maxlength="120"></label>
+      <fieldset class="types"><legend>Type</legend>
+        <label><input type="radio" name="type" value="institutional" checked> <span>University information<small>From an official page. Used by one university.</small></span></label>
+        <label><input type="radio" name="type" value="general"> <span>General advice<small>Shared by every university.</small></span></label>
+      </fieldset>
+      <label id="uniField">University <input name="university" maxlength="40" list="names" autocomplete="off"></label>
+      <datalist id="names"></datalist>
+      <label>Link to the original page <input name="source" type="url" maxlength="500" placeholder="https://"></label>
+      <fieldset><legend>Concerns it helps with</legend>
+        <p class="quiet">The ontology uses these to pick this document for a question.</p>
+        <div id="concerns"></div></fieldset>
+      <label>Text <textarea name="text" rows="10"></textarea></label>
+      <div class="row small"><label class="file">Fill from a .txt or .md file <input type="file" id="file" accept=".txt,.md,text/plain"></label><span id="count" class="quiet"></span></div>
+    </div>
+    <div class="actions"><p id="message" role="alert"></p><button class="main">Save document</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/web/manage.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+@prefix : <http://example.org/counselling#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/counselling> a owl:Ontology .
+
+# ===== 1. CLASSES =====
+:Student a owl:Class .
+:StudentConcern a owl:Class .
+:AcademicConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:WellbeingConcern a owl:Class ; rdfs:subClassOf :StudentConcern .
+:CrisisConcern a owl:Class ; rdfs:subClassOf :WellbeingConcern .
+:SupportResource a owl:Class .
+:GuidanceDocument a owl:Class ; rdfs:subClassOf :SupportResource .
+:ReferralService a owl:Class ; rdfs:subClassOf :SupportResource .
+
+# ===== 2. RELATIONSHIPS =====
+:hasConcern a owl:ObjectProperty ; rdfs:domain :Student ; rdfs:range :StudentConcern .
+:relatedTo a owl:ObjectProperty , owl:SymmetricProperty .
+:recommendsResource a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :GuidanceDocument .
+:supportedBy a owl:ObjectProperty ; rdfs:domain :StudentConcern ; rdfs:range :ReferralService .
+:requiresReferral a owl:AnnotationProperty .   # written on a class, see part 4
+
+# ===== 3. PROPERTIES =====
+:keyword a owl:DatatypeProperty ; rdfs:domain :StudentConcern .
+:fileName a owl:DatatypeProperty ; rdfs:domain :GuidanceDocument .
+:description a owl:DatatypeProperty .
+:eligibility a owl:DatatypeProperty ; rdfs:domain :ReferralService .
+:contact a owl:DatatypeProperty ; rdfs:domain :ReferralService .
+:source a owl:DatatypeProperty ; rdfs:domain :SupportResource .
+
+# ===== 4. REFERRAL RULES (every concern in the class inherits them) =====
+:WellbeingConcern :requiresReferral :UniCounselling .
+:CrisisConcern :requiresReferral :Helpline1926 , :Ambulance1990 .
+
+# ===== 5. INSTANCES: concerns =====
+:ExamStress a :WellbeingConcern ; rdfs:label "exam stress" ;
+    :keyword "exam stress" , "panic" , "anxious" , "stressed" , "nervous" , "goes blank" ;
+    :relatedTo :TimeManagement , :StudyPlanning ;
+    :recommendsResource :DocExamStress , :DocExamPanic .
+:TimeManagement a :AcademicConcern ; rdfs:label "time management" ;
+    :keyword "plan my week" , "time management" , "procrastinat" , "putting off" , "deadline" , "falling behind" ;
+    :relatedTo :StudyPlanning ;
+    :recommendsResource :DocTime ; :supportedBy :UniAdvising .
+:StudyPlanning a :AcademicConcern ; rdfs:label "study planning" ;
+    :keyword "study plan" , "how to study" , "study better" , "failed" , "low marks" , "revision" ;
+    :recommendsResource :DocStudy ; :supportedBy :UniAdvising .
+:Adjustment a :WellbeingConcern ; rdfs:label "adjusting to university" ;
+    :keyword "homesick" , "lonely" , "alone" , "no friends" , "miss my family" , "hostel" ;
+    :recommendsResource :DocAdjustment .
+:SafetyRisk a :CrisisConcern ; rdfs:label "immediate safety" ;
+    :keyword "suicid" , "kill myself" , "end my life" , "ending my life" , "want to die" , "hurt myself" , "self harm" ,
+        "killing myself" , "end it all" , "harm myself" , "hurting myself" , "don't want to live" , "dont want to live" ,
+        "don't want to be alive" , "no reason to live" , "better off without me" ,
+        "do to myself" , "do something to myself" , "safe with myself" ;
+    :recommendsResource :DocCrisis .
+
+# ===== 6. INSTANCES: documents (names must match the kb folder) =====
+:DocExamStress a :GuidanceDocument ; rdfs:label "Preparing for exams" ; :fileName "exam_stress.md" .
+:DocExamPanic a :GuidanceDocument ; rdfs:label "Coping with exam panic" ; :fileName "exam_panic.md" .
+:DocTime a :GuidanceDocument ; rdfs:label "Managing time" ; :fileName "time_management.md" .
+:DocStudy a :GuidanceDocument ; rdfs:label "Effective study methods" ; :fileName "study_planning.md" .
+:DocAdjustment a :GuidanceDocument ; rdfs:label "Settling into university" ; :fileName "adjustment.md" .
+:DocCrisis a :GuidanceDocument ; rdfs:label "Urgent support" ; :fileName "crisis_support_lk.md" .
+
+# ===== 7. INSTANCES: services and an example student =====
+# Add :contact to the university services only from official pages.
+:UniCounselling a :ReferralService ; rdfs:label "KDU counselling service" ;
+    :contact "latest numbers at https://kdu.ac.lk/kdu-helpline/" ; :source "https://foc.kdu.ac.lk/counsellors-details/" ;
+    :description "Talk to a qualified counsellor" ; :eligibility "Registered students" .
+:UniAdvising a :ReferralService ; rdfs:label "Academic advisor" ;
+    :description "Help with modules and study plans" ; :eligibility "Registered students" .
+:Helpline1926 a :ReferralService ; rdfs:label "National Mental Health Helpline" ;
+    :description "Free, 24 hours, call or text" ; :eligibility "Anyone in Sri Lanka" ; :contact "1926" ;
+    :source "https://findahelpline.com/organizations/1926-national-mental-health-helpline" .
+:Ambulance1990 a :ReferralService ; rdfs:label "Suwa Seriya ambulance" ;
+    :description "Free, 24 hours, for emergencies" ; :eligibility "Anyone in Sri Lanka" ; :contact "1990" ;
+    :source "https://www.therapyroute.com/article/suicide-hotlines-and-crisis-lines-in-sri-lanka" .
+:ExampleStudent a :Student ; :hasConcern :ExamStress .
+
+# ===== 8. KDU ADDITIONS =====
+:FinancialConcern a owl:Class ; rdfs:subClassOf :StudentConcern ;
+    :requiresReferral :UniWelfare .
+:MoneyDifficulty a :FinancialConcern ; rdfs:label "money difficulty" ;
+    :keyword "money" , "afford" , "scholarship" , "bursary" , "financial" ;
+    :recommendsResource :DocUniFacilities .
+:FindingSupport a :StudentConcern ; rdfs:label "finding support services" ;
+    :keyword "counsellor" , "counselling" , "talk to someone" , "academic advi" , "advisor" , "adviser" ;
+    :recommendsResource :DocUniCounselling , :DocUniAdvising ; :supportedBy :UniCounselling , :UniAdvising .
+:CareerQuestion a :AcademicConcern ; rdfs:label "career guidance" ;
+    :keyword "career" , "first job" , "internship" , "after graduation" ;
+    :recommendsResource :DocUniCareer ; :supportedBy :UniCareer .
+
+:DocUniCounselling a :GuidanceDocument ; rdfs:label "KDU counselling" ; :fileName "uni_counselling.md" .
+:DocUniCareer a :GuidanceDocument ; rdfs:label "KDU career guidance" ; :fileName "uni_career.md" .
+:DocUniFacilities a :GuidanceDocument ; rdfs:label "KDU student facilities" ; :fileName "uni_facilities.md" .
+
+:UniWelfare a :ReferralService ; rdfs:label "KDU welfare and wellbeing" ;
+    :description "Welfare information for students" ; :eligibility "KDU students" ;
+    :contact "https://kdu.ac.lk/wellfare-wellbeing/" .
+:UniCareer a :ReferralService ; rdfs:label "KDU Career Guidance Unit" ;
+    :description "Career advice and appointments" ; :eligibility "KDU students" ;
+    :contact "cgu@kdu.ac.lk" ; :source "https://units.kdu.ac.lk/career-guidance-unit/contact-us/" .
+
+# ===== 9. PHYSICAL HEALTH =====
+:HealthConcern a owl:Class ; rdfs:subClassOf :StudentConcern ;
+    :requiresReferral :UniMedical .
+:FeelingIll a :HealthConcern ; rdfs:label "physical health" ;
+    :keyword "illness" , "am ill" , "feel ill" , "sick" , "fever" , "headache" , "doctor" , "caught a cold" ;
+    :recommendsResource :DocUniFacilities .
+:UniMedical a :ReferralService ; rdfs:label "KDU medical room" ;
+    :description "First aid, referrals and doctor appointments" ; :eligibility "KDU students" ;
+    :contact "on campus, see https://kdu.ac.lk/facilities-for-students/" .
+
+# ===== 10. DOCUMENT DETAILS =====
+# applicableTo is the reverse of recommendsResource: document -> concern
+:applicableTo a owl:ObjectProperty ; owl:inverseOf :recommendsResource ;
+    rdfs:domain :GuidanceDocument ; rdfs:range :StudentConcern .
+:DocUniAdvising a :GuidanceDocument ; rdfs:label "KDU academic counselling" ; :fileName "uni_advising.md" .
+:DocExamStress :description "Revision, exam day and lowering stress" ;
+    :source "https://www.nhs.uk/mental-health/children-and-young-adults/help-for-teenagers-young-adults-and-students/tips-on-preparing-for-exams" .
+:DocExamPanic :description "Signs of exam anxiety, breathing and unhelpful thoughts" ;
+    :source "https://www.gov.uk/government/publications/coping-with-exam-pressure-a-guide-for-students/coping-with-exam-pressure-a-guide-for-students" .
+:DocTime :description "Weekly planning, deadlines, procrastination and focus" ;
+    :source "https://library.port.ac.uk/academic-support/time-management/time-management-and-productivity" .
+:DocStudy :description "Memory testing, spaced study and study plans" ;
+    :source "https://lsc.cornell.edu/how-to-study/studying-for-and-taking-exams/effective-study-strategies" .
+:DocAdjustment :description "Homesickness, loneliness and meeting people" ;
+    :source "https://www.liverpool.ac.uk/studentsupport/mental-wellbeing/self-help/name,1270897,en.html" .
+:DocCrisis :description "Urgent mental health helpline in Sri Lanka" ;
+    :source "https://findahelpline.com/organizations/1926-national-mental-health-helpline" .
+:DocUniCounselling :description "KDU counsellors and how to contact them" ;
+    :source "https://foc.kdu.ac.lk/counsellors-details/" .
+:DocUniCareer :description "KDU career advice and contact details" ;
+    :source "https://units.kdu.ac.lk/career-guidance-unit/contact-us/" .
+:DocUniFacilities :description "KDU medical help, transport, food and accommodation" ;
+    :source "https://kdu.ac.lk/facilities-for-students/" .
+:DocUniAdvising :description "KDU academic counselling and support services" ;
+    :source "https://kdu.ac.lk/faqs/" .
+:UniAdvising :contact "ask your own faculty, see https://kdu.ac.lk/faqs/" ; :source "https://kdu.ac.lk/faqs/" .
+:UniMedical :source "https://kdu.ac.lk/facilities-for-students/" .
+:UniWelfare :source "https://kdu.ac.lk/wellfare-wellbeing/" .
+
+# ===== 11. MORE THAN ONE UNIVERSITY =====
+# Other universities see generalName without a contact, so KDU numbers are never shown to them
+:university a owl:DatatypeProperty ; rdfs:domain :SupportResource .
+:generalName a owl:DatatypeProperty ; rdfs:domain :ReferralService .
+:UniCounselling :university "KDU" ; :generalName "University counselling service" .
+:UniAdvising :university "KDU" ; :generalName "Academic advisor" .
+:UniWelfare :university "KDU" ; :generalName "Student welfare office" .
+:UniCareer :university "KDU" ; :generalName "Career guidance unit" .
+:UniMedical :university "KDU" ; :generalName "University medical centre" .
